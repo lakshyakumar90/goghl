@@ -32,7 +32,7 @@
 - [x] Level 2 passed 14/14. Inbound messages and accepted replies survived process kills and restarts. Commit `dba6901`.
 - [x] Level 3 passed 22/22. Shared rate limiting and replica failover passed. Commit `a6a791a`.
 - [x] Record the 75/75 public result and open decisions in [decisions.md](decisions.md). The public runs required no backend fixes.
-- Level 4 requires the private grader fixture. The known replay gap between an inbox write and event publication remains open.
+- Level 4 requires the private grader fixture. The replay gap identified here was addressed in Phase 5.
 
 PowerShell could not find `sh`. Levels 1 and 5 ran in Git Bash. Levels 2 and 3 ran from Git Bash in a Node 22 Docker Desktop container for Unix process-group kills.
 
@@ -61,10 +61,10 @@ PowerShell could not find `sh`. Levels 1 and 5 ran in Git Bash. Levels 2 and 3 r
 
 ## Phase 5: Replay Durability and Public Harness
 
-- [ ] Move replay events into a dedicated MongoDB collection with a unique workspace/sequence index and a retention policy.
-- [ ] Preserve ordered, tenant-scoped replay across replicas. Define how clients recover when their cursor predates retained history.
-- [ ] Eliminate the crash window between a durable inbox mutation and its replay event. Verify recovery after process kills around both writes and confirm that retries do not duplicate events.
-- [ ] Run all public levels of the Raven harness (`node harness/check.js --full`) and record the results before committing. Use the established Git Bash and Node 22 process-group setup on Windows.
+- [x] Move replay events into a dedicated MongoDB collection with a unique workspace/sequence index and a retention policy.
+- [x] Preserve ordered, tenant-scoped replay across replicas. Define how clients recover when their cursor predates retained history.
+- [x] Eliminate the crash window between a durable inbox mutation and its replay event. Verify recovery after process kills around both writes and confirm that retries do not duplicate events.
+- [x] Run all public levels of the Raven harness (`node harness/check.js --full`) through Git Bash with Node 22 in Docker Desktop. All public levels passed, for 75/75.
 
 ## Phase 6: Bonus Billing
 

@@ -3,12 +3,13 @@ import { createServer } from 'node:http';
 import { config } from './config.js';
 import { webhook } from './controllers/webhook.js';
 import { closeDb, connectDb } from './db.js';
-import { Conversation, Message, Stream } from './models/inbox.js';
+import { Conversation, Message } from './models/inbox.js';
 import { redis } from './redis.js';
 import { api } from './routes/api.js';
 import { auth } from './routes/auth.js';
 import { grader } from './routes/grader.js';
-import { workspaces } from './services/inbox.js';
+import { ReplayEvent, ReplayState } from './models/replay.js';
+import { initializeReplay, runReplay } from './services/replay.js';
 import { runSender } from './services/sender.js';
 import { attachSockets } from './services/socket.js';
 
@@ -34,23 +35,21 @@ const stop = new AbortController();
 
 try {
   await Promise.all([connectDb(), redis.connect()]);
-  await Promise.all([Conversation.init(), Message.init(), Stream.init()]);
-  for (const workspace of workspaces) {
-    await Stream.updateOne({ _id: workspace }, { $setOnInsert: { seq: 0, events: [] } }, { upsert: true });
-  }
+  await Promise.all([Conversation.init(), Message.init(), ReplayEvent.init(), ReplayState.init()]);
+  await initializeReplay();
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
     server.listen(config.port, resolve);
   });
   console.log('Server listening on port', config.port);
-  const sender = runSender(stop.signal);
+  const workers = [runSender(stop.signal), runReplay(stop.signal)];
 
   const shutdown = async () => {
     if (stop.signal.aborted) return;
     stop.abort();
     closeSockets();
     try {
-      await Promise.all([sender, new Promise<void>((resolve) => server.close(() => resolve()))]);
+      await Promise.all([...workers, new Promise<void>((resolve) => server.close(() => resolve()))]);
       await Promise.all([closeDb(), redis.quit()]);
     } finally {
       redis.disconnect();

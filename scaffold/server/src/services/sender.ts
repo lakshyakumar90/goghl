@@ -19,7 +19,7 @@ async function sendNext(workspace: string) {
     const message = await Message.findOneAndUpdate(
       { workspace, kind: 'outbound', status: 'queued', nextAttempt: { $lte: new Date() } },
       { $inc: { attempts: 1 }, $set: { nextAttempt: new Date(Date.now() + 7000) } },
-      { sort: { nextAttempt: 1 }, new: true },
+      { sort: { nextAttempt: 1 }, returnDocument: 'after' },
     );
     if (!message) return;
 

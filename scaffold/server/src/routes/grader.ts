@@ -1,9 +1,10 @@
 import { Router, json } from 'express';
 import { config } from '../config.js';
 import { route } from '../middleware/async-route.js';
-import { Conversation, Message, Stream } from '../models/inbox.js';
+import { Conversation, Message } from '../models/inbox.js';
 import { redis } from '../redis.js';
 import { claim, knownWorkspace, reply, snapshot, workspaces } from '../services/inbox.js';
+import { resetReplay } from '../services/replay.js';
 import { senderKeys } from '../services/sender.js';
 
 export const grader = Router();
@@ -13,7 +14,8 @@ grader.use((req, res, next) => {
 });
 grader.use(json());
 grader.post('/reset', route(async (_req, res) => {
-  await Promise.all([Conversation.deleteMany({}), Message.deleteMany({}), Stream.updateMany({}, { $set: { events: [] } })]);
+  await Promise.all([Conversation.deleteMany({}), Message.deleteMany({})]);
+  await resetReplay();
   await redis.del(...workspaces.map((workspace) => senderKeys(workspace).cooldown));
   res.sendStatus(200);
 }));

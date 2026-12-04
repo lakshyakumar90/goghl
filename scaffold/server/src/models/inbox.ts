@@ -1,4 +1,5 @@
 import { Schema, model } from 'mongoose';
+import { pendingEvent } from './replay.js';
 
 const conversation = new Schema({
   workspace: { type: String, required: true },
@@ -6,9 +7,11 @@ const conversation = new Schema({
   assignee: { type: String, default: null },
   closed: { type: Boolean, default: false },
   activity: { type: Date, required: true },
+  outbox: { type: [pendingEvent], default: undefined, select: false },
 });
 conversation.index({ workspace: 1, contact: 1 }, { unique: true });
 conversation.index({ workspace: 1, activity: -1, _id: -1 });
+conversation.index({ workspace: 1, _id: 1 }, { name: 'pending_conversations', partialFilterExpression: { 'outbox.0': { $exists: true } } });
 
 const message = new Schema({
   workspace: { type: String, required: true },
@@ -20,26 +23,12 @@ const message = new Schema({
   status: { type: String, enum: ['queued', 'sent', 'delivered', 'failed'] },
   nextAttempt: Date,
   attempts: { type: Number, default: 0 },
+  outbox: { type: [pendingEvent], default: undefined, select: false },
 });
 message.index({ workspace: 1, kind: 1, ref: 1 }, { unique: true });
 message.index({ workspace: 1, contact: 1, occurredAt: 1, ref: 1 });
 message.index({ workspace: 1, status: 1, nextAttempt: 1 });
+message.index({ workspace: 1, _id: 1 }, { name: 'pending_messages', partialFilterExpression: { 'outbox.0': { $exists: true } } });
 
-const event = new Schema({
-  seq: Number,
-  type: String,
-  contact: String,
-  message_id: String,
-  client_ref: String,
-  status: String,
-  assignee: String,
-  closed: Boolean,
-}, { _id: false });
-const stream = new Schema({
-  _id: String,
-  seq: { type: Number, default: 0 },
-  events: [event],
-});
 export const Conversation = model('Conversation', conversation);
 export const Message = model('Message', message);
-export const Stream = model('Stream', stream);

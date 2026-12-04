@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export function useLiveInbox(workspace: string, refresh: () => void) {
+export function useLiveInbox(workspace: string, refresh: () => void, resync: () => void) {
   const [connected, setConnected] = useState(false);
   useEffect(() => {
     let active = true;
@@ -26,6 +26,11 @@ export function useLiveInbox(workspace: string, refresh: () => void) {
         if (!active || typeof data !== 'string') return;
         try {
           const event = JSON.parse(data);
+          if (event?.type === 'inbox.resync' && Number.isSafeInteger(event.after) && event.after >= 0) {
+            cursor = event.after;
+            resync();
+            return;
+          }
           if (!event || !Number.isSafeInteger(event.seq) || event.seq <= (cursor ?? -1)) return;
           cursor = event.seq;
           if (typeof event.contact !== 'string') return;
@@ -55,6 +60,6 @@ export function useLiveInbox(workspace: string, refresh: () => void) {
       window.clearTimeout(batch);
       socket.close();
     };
-  }, [workspace, refresh]);
+  }, [workspace, refresh, resync]);
   return connected;
 }

@@ -12,7 +12,13 @@ export function Inbox({ workspace, user }: { workspace: string; user: string }) 
   const [showThread, setShowThread] = useState(false);
   const [revision, setRevision] = useState(0);
   const refresh = useCallback(() => setRevision((value) => value + 1), []);
-  const connected = useLiveInbox(workspace, refresh);
+  const resync = useCallback(() => {
+    setPage(1);
+    select(null);
+    setShowThread(false);
+    refresh();
+  }, [refresh]);
+  const connected = useLiveInbox(workspace, refresh, resync);
   const load = useCallback((signal: AbortSignal) => inboxApi.list(workspace, page, signal), [workspace, page]);
   const { data, error, loading } = useRequest(load, revision);
   const rows = data?.conversations ?? [];
