@@ -36,6 +36,7 @@ export function Thread({ workspace, conversation, user, revision, refresh, back 
       onSuccess?.();
     } catch (reason) {
       if (reason instanceof ApiError && reason.status === 409) setNotice('Another agent already claimed this conversation.');
+      else if (reason instanceof ApiError && reason.status === 402) setNotice('Sending is paused. Ask a workspace admin to check billing.');
       else if (reason instanceof ApiError && reason.status === 401) setNotice(reason.message);
       else setNotice(failure);
     } finally {

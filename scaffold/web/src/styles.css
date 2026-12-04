@@ -107,3 +107,16 @@ h2 { font-size: 1.2rem; }
   .thread-header > div:first-of-type { flex: 1 1 100%; }
   .messages, .composer { padding-inline: 13px; }
 }
+
+.billing-page { width: min(100% - 32px, 720px); margin: 32px auto; }
+.billing-page h1 { margin-bottom: 16px; }
+.billing-summary, .billing-form { display: grid; gap: 10px; padding: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 14px; }
+.billing-summary p { line-height: 1.5; }
+.billing-form label { display: grid; gap: 4px; font-size: .88rem; }
+.billing-form input { display: block; border: 1px solid #aeb3c7; border-radius: 6px; padding: 8px; font: inherit; width: 100%; min-width: 0; }
+.billing-form input[name="seats"] { max-width: 9rem; }
+.billing-form fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 12px; min-width: 0; }
+.billing-form fieldset legend { padding-inline: 4px; }
+.billing-form button { justify-self: start; }
+.billing-card-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin-top: 8px; }
+.billing-feedback { margin-inline: 0; }

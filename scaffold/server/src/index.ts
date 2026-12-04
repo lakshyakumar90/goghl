@@ -1,6 +1,7 @@
 import express, { type ErrorRequestHandler } from 'express';
 import { createServer } from 'node:http';
 import { config } from './config.js';
+import { payboxWebhook } from './controllers/paybox-webhook.js';
 import { webhook } from './controllers/webhook.js';
 import { closeDb, connectDb } from './db.js';
 import { Conversation, Message } from './models/inbox.js';
@@ -8,6 +9,8 @@ import { redis } from './redis.js';
 import { api } from './routes/api.js';
 import { auth } from './routes/auth.js';
 import { grader } from './routes/grader.js';
+import { Billing, BillingReceipt } from './models/billing.js';
+import { runBilling } from './services/billing.js';
 import { ReplayEvent, ReplayState } from './models/replay.js';
 import { initializeReplay, runReplay } from './services/replay.js';
 import { runSender } from './services/sender.js';
@@ -17,6 +20,7 @@ const app = express();
 app.disable('x-powered-by');
 app.get('/healthz', (_req, res) => res.json({ ok: true }));
 app.post('/webhooks/pigeon', express.raw({ type: () => true, inflate: false }), webhook);
+app.post('/webhooks/paybox', express.raw({ type: () => true, inflate: false }), payboxWebhook);
 app.use('/__grader', grader);
 app.use(express.json());
 app.use('/auth', auth);
@@ -35,14 +39,14 @@ const stop = new AbortController();
 
 try {
   await Promise.all([connectDb(), redis.connect()]);
-  await Promise.all([Conversation.init(), Message.init(), ReplayEvent.init(), ReplayState.init()]);
+  await Promise.all([Conversation.init(), Message.init(), ReplayEvent.init(), ReplayState.init(), Billing.init(), BillingReceipt.init()]);
   await initializeReplay();
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
     server.listen(config.port, resolve);
   });
   console.log('Server listening on port', config.port);
-  const workers = [runSender(stop.signal), runReplay(stop.signal)];
+  const workers = [runSender(stop.signal), runReplay(stop.signal), runBilling(stop.signal)];
 
   const shutdown = async () => {
     if (stop.signal.aborted) return;

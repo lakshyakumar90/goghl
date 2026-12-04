@@ -38,3 +38,9 @@ npm run doctor
 ```
 
 The assessment harness starts its own backend and clears application data. Stop the development backend before running `node harness/check.js --levels 1`. On Windows, run it from Git Bash so the harness can find `sh`. The crash levels require a runtime that supports Unix process-group signals.
+
+## Billing simulator
+
+Open **Billing** as a workspace admin. Asha is an Acme admin and Chloe is a Globex admin. Use the Paybox test cards in `PAYBOX.md` and the simulator on port 4030. Card details go directly from the browser to Paybox. Switchboard receives the one-time token.
+
+For the bank-approval card, open **Approve payment at your bank**, approve in the Paybox tab, and return to Switchboard. Billing refreshes automatically. The simulator clock controls renewals and retry dates.

@@ -21,3 +21,9 @@ node --import tsx --test test/replay.test.ts
 The test uses an isolated MongoDB database and a short-lived Redis session. It exercises the legacy migration, competing claims and projections, worker death around durable mutation and publication, and WebSocket recovery after history expiry. The public harness uses `node harness/check.js --full`. On Windows, launch it from Git Bash with Node 22 in Docker for process-group signals.
 
 Phase 5 passed the focused replay regression test and the full public harness, scoring 75/75. Level 1 scored 24/24, level 2 scored 14/14, level 3 scored 22/22, and level 5 scored 15/15.
+
+## Billing
+
+Workspace admins use the billing page to subscribe and change seat count. The browser sends card details directly to Paybox with the publishable key. The app sends only the token to its authenticated billing endpoint.
+
+A workspace has one pending MongoDB operation at a time. A Redis lease serializes Paybox calls, and stable provider idempotency keys make retries safe if the operation resumes after a crash. The worker records the result and billing state together, then stores the final receipt before clearing the pending operation. Webhooks verify the raw-body signature and refresh the current subscription from Paybox. Periodic reconciliation catches up if a webhook is missed or arrives during a billing operation.

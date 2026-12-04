@@ -13,3 +13,11 @@
 - Level 3 passed 22/22 on Node 22 in Docker Desktop. Two replicas stored 173 inbound messages in order, delivered 24 burst replies once, and honored the shared Retry-After window. The surviving replica completed all 12 accepted replies within 60 seconds.
 - The Phase 2 public profiles passed. Level 4 requires the private grading fixture.
 - Phase 5 passed all public checks again after the replay change (75/75). The focused test recovered one event after each of five worker-kill points and verified resync from expired history.
+
+## Billing decisions
+
+- New workspaces can send during the free trial. An incomplete payment pauses sends until it succeeds. A past-due workspace can send during Paybox's retry period. Cancellation blocks new and queued sends, while inbox reads stay available.
+- Seats affect billing quantity. Reducing seats keeps existing workspace members and their IdP roles. The UI tells the admin the unused amount becomes credit on the next invoice.
+- When the bank requires approval, the admin sees an incomplete payment and a link to Paybox. The workspace becomes active after provider reconciliation confirms payment.
+- Paybox POSTs use stable idempotency keys. MongoDB stores the pending operation and its result across restarts. Signed webhooks trigger an authoritative read, and periodic reconciliation recovers changes missed during downtime.
+- Phase 6 passed the Paybox simulator smoke checks for concurrent subscriptions, seat proration and credits, declined payments, bank approval, failed renewals, cancellation, and forged webhooks. The full public harness remained at 75/75.

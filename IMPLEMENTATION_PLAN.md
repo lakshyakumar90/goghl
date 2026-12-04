@@ -68,9 +68,9 @@ PowerShell could not find `sh`. Levels 1 and 5 ran in Git Bash. Levels 2 and 3 r
 
 ## Phase 6: Bonus Billing
 
-- [ ] Read `BONUS_BILLING.md` and `PAYBOX.md`, then implement the billing flows they specify.
-- [ ] Use idempotency keys and durable billing state to handle duplicate requests, concurrent retries, provider timeouts, and failures without double charges.
-- [ ] Verify billing-specific success and failure scenarios, rerun all public harness levels for regressions, and commit.
+- [x] Read `BONUS_BILLING.md` and `PAYBOX.md`, then implement the billing flows they specify.
+- [x] Use idempotency keys and durable billing state to handle duplicate requests, concurrent retries, provider timeouts, and failures without double charges.
+- [x] Verify successful and failed payments, concurrent requests, seat proration and credits, renewal cancellation, forged webhooks, and admin access. Rerun all public harness levels through Git Bash and Docker Node 22 (75/75).
 
 ## Phase 7: Documentation and Final Verification
 

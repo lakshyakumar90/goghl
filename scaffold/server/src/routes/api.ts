@@ -3,6 +3,8 @@ import { route } from '../middleware/async-route.js';
 import { Conversation, Message } from '../models/inbox.js';
 import { claim, reply, setClosed } from '../services/inbox.js';
 import { identity, isMember, type Identity } from './auth.js';
+import { allowsSending } from '../services/billing.js';
+import { billing } from './billing.js';
 import { nonempty } from './grader.js';
 
 export const api = Router();
@@ -13,6 +15,7 @@ api.use(route(async (req, res, next) => {
   next();
 }));
 api.get('/me', (_req, res) => res.json(res.locals.user));
+api.use('/billing', billing);
 api.use('/conversations', route(async (req, res, next) => {
   const { workspace } = req.query;
   if (typeof workspace !== 'string') return res.sendStatus(400);
@@ -35,6 +38,7 @@ api.get('/conversations/:contact/messages', route(async (req, res) => {
 api.post('/conversations/:contact/reply', route(async (req, res) => {
   const { text, client_ref: ref } = req.body ?? {};
   if (!nonempty(text) || !nonempty(ref)) return res.sendStatus(400);
+  if (!await allowsSending(res.locals.workspace)) return res.sendStatus(402);
   await reply(res.locals.workspace, req.params.contact, ref, text);
   return res.sendStatus(202);
 }));

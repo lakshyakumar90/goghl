@@ -3,6 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { config } from '../config.js';
 import { Message } from '../models/inbox.js';
 import { redis } from '../redis.js';
+import { allowsSending } from './billing.js';
 import { setStatus, workspaces } from './inbox.js';
 
 export const senderKeys = (workspace: string) => ({
@@ -21,7 +22,7 @@ async function sendNext(workspace: string) {
       { $inc: { attempts: 1 }, $set: { nextAttempt: new Date(Date.now() + 7000) } },
       { sort: { nextAttempt: 1 }, returnDocument: 'after' },
     );
-    if (!message) return;
+    if (!message || !await allowsSending(workspace)) return;
 
     const key = createHash('sha256').update(JSON.stringify([workspace, message.ref])).digest('hex');
     const response = await fetch(new URL('/v1/messages', config.pigeon.url), {
