@@ -5,7 +5,7 @@ export const workspaces = Object.keys(config.pigeon.apiKeys);
 export const knownWorkspace = (value: unknown): value is string =>
   typeof value === 'string' && Object.hasOwn(config.pigeon.apiKeys, value);
 
-export async function append(workspace: string, event: Record<string, string>) {
+export async function append(workspace: string, event: Record<string, string | boolean>) {
   await Stream.updateOne({ _id: workspace }, [
     { $set: { seq: { $add: [{ $ifNull: ['$seq', 0] }, 1] } } },
     { $set: { events: { $concatArrays: [
@@ -28,11 +28,12 @@ export async function receive(workspace: string, contact: string, ref: string, t
 
 export async function reply(workspace: string, contact: string, ref: string, text: string) {
   const now = new Date();
-  await Message.updateOne({ workspace, kind: 'outbound', ref },
+  const result = await Message.updateOne({ workspace, kind: 'outbound', ref },
     { $setOnInsert: { contact, text, occurredAt: now, status: 'queued', nextAttempt: now } },
     { upsert: true });
   const stored = await Message.findOne({ workspace, kind: 'outbound', ref }).orFail();
   await touch(workspace, stored.contact, stored.occurredAt);
+  if (result.upsertedCount) await append(workspace, { type: 'message.outbound', contact: stored.contact, client_ref: ref });
 }
 
 export async function claim(workspace: string, contact: string, agent: string) {
@@ -46,6 +47,11 @@ export async function claim(workspace: string, contact: string, agent: string) {
   return Boolean(await Conversation.exists({ workspace, contact, assignee: agent }));
 }
 
+export async function setClosed(workspace: string, contact: string, closed: boolean) {
+  const result = await Conversation.updateOne({ workspace, contact }, { $set: { closed } });
+  if (result.modifiedCount) await append(workspace, { type: 'conversation.state', contact, closed });
+  return result.matchedCount > 0;
+}
 export async function setStatus(workspace: string, ref: string, status: 'sent' | 'delivered' | 'failed') {
   const previous: ('queued' | 'sent')[] = status === 'sent' ? ['queued'] : ['queued', 'sent'];
   const message = await Message.findOneAndUpdate(

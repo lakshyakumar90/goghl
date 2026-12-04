@@ -52,11 +52,12 @@ PowerShell could not find `sh`. Levels 1 and 5 ran in Git Bash. Levels 2 and 3 r
 
 ## Phase 4: Manual End-to-End UI Testing
 
-- [ ] Open the React app in two browser tabs against the backend on port 4000. Use separate browser profiles for tests that need distinct mock identities.
-- [ ] Verify mock sign-in, workspace selection and isolation, conversation history, claim, close, and reopen.
-- [ ] Send an outbound reply in one tab and confirm the reply and delivery status update in both tabs. Generate an inbound Pigeon message and confirm it appears in both tabs.
-- [ ] Disconnect and reconnect one tab. Verify that it catches up with changes made while disconnected.
-- [ ] Fix any CORS, authentication, cookie, proxy, or WebSocket issues found. Retest the affected flows and commit.
+- [x] Open two browser tabs against the backend on port 4000, using separate browser profiles for Ben and Eli.
+- [x] Verify mock sign-in, workspace selection and isolation, conversation history, claim, close, and reopen.
+- [x] Send an outbound reply and confirm delivery in both tabs. Generate an inbound Pigeon message and confirm it appears in both tabs.
+- [x] Disconnect a browser WebSocket and reopen it with its last sequence. Verify that the missed message is replayed.
+- [x] Verify Redis connectivity, authenticated WebSocket upgrades, and shared outbound throttling. Force a two-second provider cooldown and verify that competing send loops honor it and reuse the idempotency key on retry.
+- [x] Fix missing realtime events for conversation state changes and queued outbound replies. Retest the two-tab workflow and run the backend typecheck.
 
 ## Phase 5: Replay Durability and Public Harness
 

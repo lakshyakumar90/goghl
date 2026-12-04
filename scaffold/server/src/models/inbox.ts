@@ -33,6 +33,7 @@ const event = new Schema({
   client_ref: String,
   status: String,
   assignee: String,
+  closed: Boolean,
 }, { _id: false });
 const stream = new Schema({
   _id: String,

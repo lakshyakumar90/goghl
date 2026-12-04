@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { route } from '../middleware/async-route.js';
 import { Conversation, Message } from '../models/inbox.js';
-import { claim, reply } from '../services/inbox.js';
+import { claim, reply, setClosed } from '../services/inbox.js';
 import { identity, isMember, type Identity } from './auth.js';
 import { nonempty } from './grader.js';
 
@@ -43,6 +43,5 @@ api.post('/conversations/:contact/claim', route(async (req, res) =>
 api.put('/conversations/:contact/state', route(async (req, res) => {
   const { closed } = req.body ?? {};
   if (typeof closed !== 'boolean') return res.sendStatus(400);
-  const result = await Conversation.updateOne({ workspace: res.locals.workspace, contact: req.params.contact }, { $set: { closed } });
-  return res.sendStatus(result.matchedCount ? 204 : 404);
+  return res.sendStatus(await setClosed(res.locals.workspace, req.params.contact, closed) ? 204 : 404);
 }));
