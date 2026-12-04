@@ -2,6 +2,23 @@
 
 Switchboard is a multi-workspace support inbox with live conversations, Pigeon replies, and per-seat billing through Paybox.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Agent["Support agent"] --> Web["React inbox"]
+    Web <-->|"REST and WebSocket"| API["Express backend"]
+    Web -->|"Sign in with PKCE"| IdP["Mock identity provider"]
+    API -->|"Exchange authorization code"| IdP
+    API <--> Mongo["MongoDB: inbox, billing, and replay"]
+    API <--> Redis["Redis: sessions and worker coordination"]
+    API -->|"Queued replies"| Pigeon["Pigeon simulator"]
+    Pigeon -->|"Signed inbound and delivery webhooks"| API
+    Web -->|"Card tokenization"| Paybox["Paybox simulator"]
+    API -->|"Subscriptions and seat changes"| Paybox
+    Paybox -->|"Signed billing webhooks"| API
+```
+
 ## Run from a clean clone
 
 Use Node.js 22 and Docker with Compose. Run these commands from the repository root:
