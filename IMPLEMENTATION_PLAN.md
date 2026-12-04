@@ -82,6 +82,7 @@ PowerShell could not find `sh`. Levels 1 and 5 ran in Git Bash. Levels 2 and 3 r
 
 ## Phase 8: Submission Checklist
 
-- [ ] Export all AI logs from this session into `ai-logs/` in the tool’s original export format. Include exports from any other AI sessions used for the assessment, as required by `SUBMISSION.md`.
-- [ ] Commit and push the submission files, then capture the full commit SHA with `git rev-parse HEAD`.
-- [x] Follow `SUBMISSION.md` to make the repository public, confirm it opens without sign-in, and submit the form with the final SHA before the deadline.
+- [x] Export the single AI session to `ai-logs/codex-session.jsonl` with the original user and assistant chat records.
+- [x] Scan the export for accidental secrets and verify `README.md`, `DECISIONS.md`, `switchboard.json`, and `CHECK_REPORT.json`.
+- [x] Commit the submission files, push to GitHub, and capture the full commit SHA.
+- [x] Confirm the public GitHub repository is reachable without sign-in. Submission form completion was already recorded separately in the checklist.
