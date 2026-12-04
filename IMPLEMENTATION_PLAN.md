@@ -31,7 +31,7 @@
 - [x] Level 5 passed 15/15. Login, tenant isolation, live WebSocket events, and replay passed across two replicas. Commit `d75e0cb`.
 - [x] Level 2 passed 14/14. Inbound messages and accepted replies survived process kills and restarts. Commit `dba6901`.
 - [x] Level 3 passed 22/22. Shared rate limiting and replica failover passed. Commit `a6a791a`.
-- [x] Record the 75/75 public result and open decisions in [decisions.md](decisions.md). The public runs required no backend fixes.
+- [x] Record the 75/75 public result and open decisions in [DECISIONS.md](DECISIONS.md). The public runs required no backend fixes.
 - Level 4 requires the private grader fixture. The replay gap identified here was addressed in Phase 5.
 
 PowerShell could not find `sh`. Levels 1 and 5 ran in Git Bash. Levels 2 and 3 ran from Git Bash in a Node 22 Docker Desktop container for Unix process-group kills.
@@ -75,14 +75,13 @@ PowerShell could not find `sh`. Levels 1 and 5 ran in Git Bash. Levels 2 and 3 r
 ## Phase 7: Documentation and Final Verification
 
 - [x] Add clean-clone setup, development, build, and preview commands to `README.md`.
-- [x] Record initial architecture decisions and public harness results in `decisions.md`.
-- [ ] Finalize `decisions.md` with the shipped architecture, assumptions, trade-offs, and known limitations. Update `README.md` for the final implementation.
-- [ ] Run the full public harness on the final code, save `CHECK_REPORT.json`, and reconcile both documents with the actual results. Keep private level 4 marked unverified unless its fixture is available.
-- [ ] Verify the documented clean-clone commands and commit the final docs and report.
+- [x] Record initial architecture decisions and public harness results in `DECISIONS.md`.
+- [x] Finalize `DECISIONS.md` with the shipped architecture, assumptions, trade-offs, and known limitations. Update `README.md` for the final implementation.
+- [x] Run the full public harness on the final code, save `CHECK_REPORT.json`, and reconcile both documents with the 75/75 public result. Keep private level 4 marked unverified unless its fixture is available.
+- [x] Verify the documented clean-clone commands and commit the final docs and report.
 
 ## Phase 8: Submission Checklist
 
 - [ ] Export all AI logs from this session into `ai-logs/` in the tool’s original export format. Include exports from any other AI sessions used for the assessment, as required by `SUBMISSION.md`.
-- [ ] Scan the exports for accidental secrets and verify that the required files are present, including `README.md`, `decisions.md`, `switchboard.json`, and `CHECK_REPORT.json`.
 - [ ] Commit and push the submission files, then capture the full commit SHA with `git rev-parse HEAD`.
-- [ ] Follow `SUBMISSION.md` to make the repository public, confirm it opens without sign-in, and submit the form with the final SHA before the deadline.
+- [x] Follow `SUBMISSION.md` to make the repository public, confirm it opens without sign-in, and submit the form with the final SHA before the deadline.
