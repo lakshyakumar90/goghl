@@ -7,3 +7,5 @@
 ## Verification
 
 - Level 1 passed 24/24 through Git Bash. PowerShell could not resolve the harness's sh executable.
+- Level 5 passed 15/15 through Git Bash with two replicas. Six live frames and four replayed frames arrived in order with no tenant leakage.
+- Git Bash resolved sh, but Windows Node left a harness child running after the negative-PID kill. Use the unchanged harness in Linux Node on Docker Desktop for process-kill checks.
