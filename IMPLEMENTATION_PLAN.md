@@ -4,7 +4,7 @@
 
 ---
 
-## Phase 0: Setup & Orientation (0:00 – 0:10)
+## Phase 0: Setup & Orientation
 - [x] Verify all work is happening strictly inside `starter/`.
 - [x] Use the scaffold environment defaults for local assessment. Copy `.env.example` to `.env` if overrides are needed.
 - [x] Start Docker services with `docker compose up -d`. The initial doctor run identified missing services, and the passing harness runs confirmed MongoDB, Redis, Pigeon, and Mock IdP were reachable.
@@ -13,7 +13,7 @@
 
 ---
 
-## Phase 1: Core Backend Architecture (0:10 – 0:45)
+## Phase 1: Core Backend Architecture
 - [x] Install `mongoose` and `ioredis` (plus any needed Express/validation packages) in `scaffold/server/`.
 - [x] Wire `config.ts`, `db.ts` (Mongoose), and `redis.ts` (`ioredis`) with graceful shutdown on `SIGINT`/`SIGTERM`.
 - [x] Implement Mock IdP (`:4020`) authentication & session handling (backed by MongoDB/Redis—no in-memory sessions).
@@ -24,7 +24,7 @@
 
 ---
 
-## Phase 2: First Chaos & Contract Check (0:45 – 0:55)
+## Phase 2: First Chaos & Contract Check
 
 - [x] Run the harness one public level at a time. The harness launches the backend on the ports it assigns.
 - [x] Level 1 passed 24/24. Webhook validation, ordering, deduplication, claims, retries, and outage recovery passed. Commit `1318bc6`.
@@ -38,7 +38,7 @@ PowerShell could not find `sh`. Levels 1 and 5 ran in Git Bash. Levels 2 and 3 r
 
 ---
 
-## Phase 3: React Frontend (0:55 – 1:25)
+## Phase 3: React Frontend
 
 - [x] Inspect the Vite scaffold and configure both dev and preview proxies to the backend on port 4000.
 - [x] Build a typed API client and reusable inbox, thread, and request-feedback components.
@@ -50,19 +50,38 @@ PowerShell could not find `sh`. Levels 1 and 5 ran in Git Bash. Levels 2 and 3 r
 
 ---
 
-## Phase 4: Hardening & Documentation (1:25 – 1:50)
-- [ ] Re-run `node harness/check.js` and fix any remaining reliability or edge-case failures.
-- [ ] **Decision gate:** Only attempt `BONUS_BILLING.md` / `PAYBOX.md` if core checks are 100% green with time to spare. Otherwise, skip it and document the trade-off honestly.
-- [x] Add initial clean-clone setup and run instructions to `README.md`.
-- [x] Record open architecture decisions and Phase 2 results in `decisions.md`.
-- [ ] Finalize the submission decision note with what shipped, what was cut, assumptions, and known limitations.
-- [ ] Commit (`docs: add README and architecture decision notes`).
+## Phase 4: Manual End-to-End UI Testing
 
----
+- [ ] Open the React app in two browser tabs against the backend on port 4000. Use separate browser profiles for tests that need distinct mock identities.
+- [ ] Verify mock sign-in, workspace selection and isolation, conversation history, claim, close, and reopen.
+- [ ] Send an outbound reply in one tab and confirm the reply and delivery status update in both tabs. Generate an inbound Pigeon message and confirm it appears in both tabs.
+- [ ] Disconnect and reconnect one tab. Verify that it catches up with changes made while disconnected.
+- [ ] Fix any CORS, authentication, cookie, proxy, or WebSocket issues found. Retest the affected flows and commit.
 
-## Phase 5: Freeze & Submit (1:50 – 2:00)
-- [ ] **Stop coding at 1:50.**
-- [ ] Run `node harness/check.js` one final time and save the report file into the repo (per `SUBMISSION.md`).
-- [ ] Close/finish the AI chat, then run your local log-export script from PowerShell to populate `ai-logs/`.
-- [ ] Scan `ai-logs/` for any accidental secrets (`sk-`, `AIza`, `ghp_`).
-- [ ] Push final commit, copy full SHA (`git rev-parse HEAD`), flip GitHub repo from **Private → Public**, and submit the form before **2:00**.
+## Phase 5: Replay Durability and Public Harness
+
+- [ ] Move replay events into a dedicated MongoDB collection with a unique workspace/sequence index and a retention policy.
+- [ ] Preserve ordered, tenant-scoped replay across replicas. Define how clients recover when their cursor predates retained history.
+- [ ] Eliminate the crash window between a durable inbox mutation and its replay event. Verify recovery after process kills around both writes and confirm that retries do not duplicate events.
+- [ ] Run all public levels of the Raven harness (`node harness/check.js --full`) and record the results before committing. Use the established Git Bash and Node 22 process-group setup on Windows.
+
+## Phase 6: Bonus Billing
+
+- [ ] Read `BONUS_BILLING.md` and `PAYBOX.md`, then implement the billing flows they specify.
+- [ ] Use idempotency keys and durable billing state to handle duplicate requests, concurrent retries, provider timeouts, and failures without double charges.
+- [ ] Verify billing-specific success and failure scenarios, rerun all public harness levels for regressions, and commit.
+
+## Phase 7: Documentation and Final Verification
+
+- [x] Add clean-clone setup, development, build, and preview commands to `README.md`.
+- [x] Record initial architecture decisions and public harness results in `decisions.md`.
+- [ ] Finalize `decisions.md` with the shipped architecture, assumptions, trade-offs, and known limitations. Update `README.md` for the final implementation.
+- [ ] Run the full public harness on the final code, save `CHECK_REPORT.json`, and reconcile both documents with the actual results. Keep private level 4 marked unverified unless its fixture is available.
+- [ ] Verify the documented clean-clone commands and commit the final docs and report.
+
+## Phase 8: Submission Checklist
+
+- [ ] Export all AI logs from this session into `ai-logs/` in the tool’s original export format. Include exports from any other AI sessions used for the assessment, as required by `SUBMISSION.md`.
+- [ ] Scan the exports for accidental secrets and verify that the required files are present, including `README.md`, `decisions.md`, `switchboard.json`, and `CHECK_REPORT.json`.
+- [ ] Commit and push the submission files, then capture the full commit SHA with `git rev-parse HEAD`.
+- [ ] Follow `SUBMISSION.md` to make the repository public, confirm it opens without sign-in, and submit the form with the final SHA before the deadline.
